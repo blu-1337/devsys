@@ -10,6 +10,7 @@ Last full verification: **2026-11-24** (Claude Code 2.1.331, Opus 5.5). Last upd
 | OS | Windows 11 Pro | 2026-11-24 |
 | Shell for hooks | Windows PowerShell 5.1 (`powershell.exe -NoProfile -ExecutionPolicy Bypass -File`). PowerShell 7 not installed. | 2026-11-24 |
 | PS 5.1 gotchas | `Set-Content -Encoding UTF8` writes a BOM (use `[IO.File]::WriteAllText` with `UTF8Encoding($false)` for JSON); native-command stderr becomes a terminating error under `$ErrorActionPreference='Stop'` (wrap git calls); `Get-Content` defaults to ANSI (pass `-Encoding UTF8`) | 2026-11-24 |
+| GitHub CLI | `winget install --id GitHub.cli -e` started 2026-12-12; the machine-wide MSI waits on a UAC prompt (the owner must approve). `gh auth login` is interactive (browser or device code), so only the owner can sign in | 2026-12-12 | observed |
 | Claude CLI path | `%USERPROFILE%\.local\bin\claude.exe` (not on PATH) | 2026-11-24 |
 | Claude Code version | 2.1.331 (auto-updates, channel "latest") | 2026-11-24 |
 | Plan | Claude Pro (limits not published; measured via statusline) | 2026-11-24 |
@@ -44,6 +45,7 @@ Last full verification: **2026-11-24** (Claude Code 2.1.331, Opus 5.5). Last upd
 | Skill `model:` override | `/devsys:quick` with `model: sonnet` ran entirely on Sonnet from an Opus-default session. Since 2.1.330 subagents spawned by such a skill stay on the **session** model unless pinned, so every devsys agent pins `model` | 2026-11-24 | observed (modelUsage) + changelog 2.1.330 |
 | Protected `.claude/` dir | Claude Code asks before edits under `.claude/` even in acceptEdits (seen: `.claude/devsys.json` edit blocked in a hands-off build). devsys config therefore lives in `devsys.json` at the project root | 2026-11-24 | observed |
 | Skill auto-trigger | Model-invocable skills do **not** reliably fire on plain requests ("build me X" skipped `devsys:build` in evals). A one-line SessionStart instruction fixed it (tests-first 0 -> 1.0) | 2026-11-24 | evals |
+| Eval grader targets | `regex` graders accept `target: {source: file, path: ...}` to check a produced file; `llm` graders do not accept `target` (case fails to load). Quote regexes with single quotes in YAML | 2026-12-12 | observed |
 | `claude plugin eval` on Windows | Runner refuses Bash/PowerShell grants (no sandbox backend): behaviour-only cases there; build-to-green via `evals/run.ps1` (`claude -p`). `scaffold_script` = path inside the case dir (bash). Plugin hooks do run. Grader types used: regex, llm, file_exists, tool_used | 2026-11-24 | observed |
 | Plugin always-on cost | v0.3.2: ~692 tokens/session in a clean config (GitHub install), ~936 in the user's own config (other local settings counted) for 8 skills + 6 agents; measure with `claude plugin details devsys`, or `claude --plugin-dir <repo> plugin details devsys` when not installed | 2026-11-24 | observed |
 | Self-edit protection | Files of a plugin loaded in the session (e.g. via `--plugin-dir`) are "sensitive": edits need user approval even in acceptEdits. `/devsys:update` writing proposals therefore asks once | 2026-11-24 | observed |

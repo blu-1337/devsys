@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-12-12)
+- Eval case `ownership-log`: the owner's request is logged and no decisions are invented. Result: 1.0 with devsys vs 0.5 without.
+- `/devsys:ship` can add a CI license gate: `templates/ci/license-scan.yml` runs on Windows runners for every PR, on push to main, and weekly, and uploads the report and SBOM. Not yet run on GitHub; the first project that ships with it verifies it.
+- PLAN.md §13 covers ownership and connectors.
+- GitHub CLI install started; it waits for the owner to approve the Windows admin prompt. `gh auth login` stays with the owner.
+
 ## 0.4.0 (2026-12-12)
 - **Ownership** (from the AI-code-ownership checklist; a practical evidence trail, not legal advice):
   - The owner profile in `~/.claude/devsys/config.json` (blu / Cristian Gilca) stamps every new project: proprietary `LICENSE`, `AI_DISCLOSURE.md`, `docs/ownership/` (human decision log, diligence checklist).

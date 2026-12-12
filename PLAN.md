@@ -1,6 +1,6 @@
 # Claude Development System ("devsys"): Blueprint v2
 
-> Status: **implemented** (v0.4.0, see CHANGELOG.md). Blueprint v2 written 2026-11-24 on Claude Opus 5.5, after your answers and a 70+ source review.
+> Status: **implemented** (v0.4.1, see CHANGELOG.md). Blueprint v2 written 2026-11-24 on Claude Opus 5.5, after your answers and a 70+ source review.
 > Evidence and source comparison: [RESEARCH.md](RESEARCH.md).
 
 ---
@@ -282,3 +282,12 @@ Then the ATAS project starts as its own project, using `/devsys:init` with the h
 - **Claude Code changes.** Capabilities manifest, update skill and evals.
 - **The guardian becomes a nag.** It only warns on real impact, and `accepted-risk` ADRs stop repeat warnings. An eval task checks that harmless requests trigger no warning.
 - **Usage data unavailable or delayed.** If the statusline fields are missing, fall back to Sonnet-default routing and manual `/usage` checks.
+
+## 13. Ownership and connectors (added 2026-12-12, v0.4)
+
+**Ownership (owner request: every project must be provably the owner's).** This follows an AI-code-ownership checklist: there must be a human author, the human contribution must be documented, and no copyleft contamination may creep in. It is an evidence trail, not legal advice.
+- Owner profile (`~/.claude/devsys/config.json` `owner`: blu / Cristian Gilca) → `LICENSE` (proprietary), `AI_DISCLOSURE.md` and `docs/ownership/` in every project.
+- Every AI commit carries `AI-Assisted` and `Human-Direction` trailers. Owner decisions are logged as they happen, and nothing is invented. Strict mode means the owner picks key design options and gets suggested spots for personal edits.
+- `license-scan.ps1` (allowed list plus SBOM) runs at handover and optionally as a CI gate through `/devsys:ship`. `/devsys:ownership` audits and writes `ip-summary.md`, with a reminder every 90 days.
+
+**Connectors (research page "devsys connector stack").** CLI plus skill first, project scope only, each one eval-gated, registry in `connectors/README.md`. First: gh, Context7, Microsoft Learn. Then, when they apply: Playwright, Serena, Sentry. Graphite comes later, once PRs are reviewed by a person. Obsidian is a viewer over the Markdown knowledge files (`[[wikilinks]]`), not an MCP server.

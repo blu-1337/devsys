@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.2 (2026-12-12)
+- **Project sync.** `scripts/upgrade-project.ps1` brings any devsys project up to the current templates, safely:
+  - It adds missing files, replaces only the devsys-managed CLAUDE.md sections, adds missing `devsys.json` keys, and appends `.gitignore` entries.
+  - It never edits a file with uncommitted changes, and commits only its own changes, with ownership trailers.
+  - Running it twice changes nothing the second time.
+  - A proprietary LICENSE is added only when no root license exists and no copyleft code is vendored.
+- `scripts/sync-projects.ps1` upgrades every registered project, plus devsys projects next to the source repo. `init` registers new projects in `~/.claude/devsys/projects.json`. `/devsys:update` runs the sync after a release.
+- `/devsys:upgrade [all] [dry-run]`. The session-start hook suggests it when a project's `devsysVersion` is older than the plugin.
+- License scan now covers vendored code (git submodules, `third_party/`, `vendor/` and so on) by reading their license files: MIT, ISC, BSD, Apache, MPL, LGPL, GPL, AGPL, Zlib and BSL detected. `Zlib` and `BSL-1.0` were added to the default allowed list.
+- Verified on clones of real projects: own sections untouched, garbled ⚠/→ symbols in CLAUDE.md repaired, second run a no-op. 53 hook tests.
+
 ## 0.4.1 (2026-12-12)
 - Eval case `ownership-log`: the owner's request is logged and no decisions are invented. Result: 1.0 with devsys vs 0.5 without.
 - `/devsys:ship` can add a CI license gate: `templates/ci/license-scan.yml` runs on Windows runners for every PR, on push to main, and weekly, and uploads the report and SBOM. Not yet run on GitHub; the first project that ships with it verifies it.

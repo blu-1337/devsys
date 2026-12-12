@@ -34,6 +34,7 @@ Ask yes/no per proposal (one question batch; AskUserQuestion with multiSelect wh
 ## 5. Apply approved items
 - Branch `update/<date>`; apply; run `powershell -NoProfile -ExecutionPolicy Bypass -File hooks/win/tests/run-tests.ps1` and `claude plugin validate .`.
 - If skills/agents/routing changed: offer an eval run (`claude plugin eval . --runs 1`; it spends quota, so ask) and compare with `evals/baselines/`.
+- After the version bump is committed: sync the owner's projects with `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/sync-projects.ps1 -DryRun`, show the summary, then run it without `-DryRun` (it is additive and commits per project) unless the owner says no.
 - Update capabilities.md rows + "Last full verification", bump version in `.claude-plugin/plugin.json` and `marketplace.json`, CHANGELOG entry, commit, and tell the user how to merge (`git merge update/<date>`) and reinstall/update the plugin.
 
 ## 6. Always (also in dry-run)

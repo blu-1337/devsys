@@ -4,6 +4,7 @@
 # Usage: powershell -NoProfile -ExecutionPolicy Bypass -File license-scan.ps1 [-Project <dir>]
 param([string]$Project = (Get-Location).Path)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'lib-licenses.ps1')
 $Project = (Resolve-Path $Project).Path
 $outDir = Join-Path $Project 'docs\ownership'
 if (-not (Test-Path $outDir)) { New-Item -ItemType Directory -Force $outDir | Out-Null }
@@ -38,6 +39,7 @@ function ConvertTo-SpdxOne([string]$name) {
         '^(GNU Affero General Public License.*|AGPL.*)$' = 'AGPL'
         '^(GNU General Public License.*|GPL.*)$' = 'GPL'
         '^(The Unlicense \(Unlicense\)|Unlicense)$' = 'Unlicense'
+        '^(Boost Software License.*|BSL-1\.0)$' = 'BSL-1.0'; '^(zlib( License)?|Zlib)$' = 'Zlib'
     }
     foreach ($k in $map.Keys) { if ($n -match $k) { return $map[$k] } }
     return $n
@@ -109,6 +111,8 @@ if ($csproj.Count -gt 0) {
         }
     } else { $notes += '.NET project found but `nuget-license` is not installed (dotnet tool install --global nuget-license; needs the .NET SDK).'; $scannerMissing = $true }
 }
+# --- Vendored code (git submodules, third_party/, vendor/, external/ ...) ---
+foreach ($v in (Get-VendoredComponents $Project)) { [void]$deps.Add($v) }
 $ErrorActionPreference = $prevEap
 
 # --- Results ---

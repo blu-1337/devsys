@@ -45,6 +45,19 @@ if (-not $in -or $in.source -eq 'startup') {
     }
 }
 
+# Project made with an older devsys: suggest the safe upgrade (once per session start)
+if ($cfg -and $cfg.devsysVersion -and (-not $in -or $in.source -eq 'startup')) {
+    try {
+        $pj = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) '.claude-plugin\plugin.json'
+        $pv = [string](Get-Content -Raw -Encoding UTF8 $pj | ConvertFrom-Json).version
+        if ($pv -and ([version]([string]$cfg.devsysVersion -replace '[^0-9.]', '') -lt [version]$pv)) {
+            $msg = "devsys: this project was set up with devsys $($cfg.devsysVersion); installed is $pv. Run /devsys:upgrade? (safe: adds missing files, refreshes devsys sections only)"
+            $userMsg += $msg
+            $lines += "$msg Mention this to the user once; do not run it unless they say yes."
+        }
+    } catch {}
+}
+
 # Ownership audit reminder (suggest-only, per project), only on fresh startup
 if ($cfg -and $cfg.ownership -and (-not $in -or $in.source -eq 'startup')) {
     $every = 90

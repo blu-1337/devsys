@@ -1,5 +1,5 @@
 {
-  "devsysVersion": "0.4.1",
+  "devsysVersion": "0.4.2",
   "stack": "{{STACK}}",
   "planPreview": "on",
   "highRisk": false,
@@ -23,7 +23,9 @@
       "0BSD",
       "Unlicense",
       "Python-2.0",
-      "PSF-2.0"
+      "PSF-2.0",
+      "Zlib",
+      "BSL-1.0"
     ],
     "auditEveryDays": 90
   },

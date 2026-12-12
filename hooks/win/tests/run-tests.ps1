@@ -90,6 +90,11 @@ Assert 'no ownership reminder when audited 10 days ago' ($r.Out -notmatch 'owner
 (Get-Date).AddDays(-95).ToString('yyyy-MM-dd') | Set-Content (Join-Path $proj 'docs\ownership\last-audit.txt') -Encoding ASCII
 $r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'startup'; session_id = 's1'; cwd = $proj }
 Assert 'ownership reminder after 90 days' ($r.Out -match 'ownership audit last done 95 days') $r
+Assert 'no upgrade nudge without devsysVersion' ($r.Out -notmatch 'devsys:upgrade') $r
+$cfgV = (Get-Content -Raw (Join-Path $proj 'devsys.json')).TrimEnd().TrimEnd('}') + ', "devsysVersion": "0.0.1" }'
+$cfgV | Set-Content (Join-Path $proj 'devsys.json') -Encoding ASCII
+$r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'startup'; session_id = 's1'; cwd = $proj }
+Assert 'upgrade nudge for an older project' ($r.Out -match 'set up with devsys 0.0.1' -and $r.Out -match 'devsys:upgrade') $r
 
 # ---- statusline -> usage.json -> budget ------------------------------------
 $r = Invoke-Hook 'statusline.ps1' @{ model = @{ display_name = 'Opus 5.5' }; context_window = @{ used_percentage = 23.4 };

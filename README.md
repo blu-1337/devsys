@@ -2,7 +2,7 @@
 
 A reusable, token-efficient way to build scripts, applications and plugins for other software with Claude Code. You describe what you want and test the result. Claude does the rest: it clarifies once, shows a short plan, builds with tests first, verifies its own work, gets a fresh-context review, and hands over test instructions.
 
-**Status:** v0.4.1. All phases (0–6) are built and live-verified. The repo is at https://github.com/blu-1337/devsys (private). The full design is in [PLAN.md](PLAN.md), the evidence behind it in [RESEARCH.md](RESEARCH.md), and the release history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** v0.4.2. All phases (0–6) are built and live-verified. The repo is at https://github.com/blu-1337/devsys (private). The full design is in [PLAN.md](PLAN.md), the evidence behind it in [RESEARCH.md](RESEARCH.md), and the release history in [CHANGELOG.md](CHANGELOG.md).
 
 **Platform:** Windows 11 with Windows PowerShell 5.1 (PowerShell 7 also works), on the Claude Pro plan.
 
@@ -40,6 +40,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "H:\projects\19-software-dev
 | `/devsys:stack-new new <stack>` · `save` | Create or improve a language adapter |
 | `/devsys:update [dry-run]` | Check for Claude updates and propose devsys changes (suggest-only) |
 | `/devsys:ownership [audit, edit <what>, setup]` | Prove the project is yours: decision trail, disclosure, license scan, IP summary |
+| `/devsys:upgrade [all] [dry-run]` | Bring this project, or all devsys projects, up to the installed devsys version (safe, additive) |
 | `/devsys:ship [pr] [create-repo]` | Push to GitHub with `gh`, optionally open a PR, read CI results |
 
 **Models:** Opus plans through the `architect` agent. Sonnet builds and reviews. Haiku handles searching and bookkeeping. The status bar shows your 5-hour and 7-day usage, and devsys saves usage as it rises.

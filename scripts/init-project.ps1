@@ -97,4 +97,13 @@ $have = if (Test-Path $gi) { Get-Content $gi } else { @() }
 $add = $want | Where-Object { $have -notcontains $_ }
 if ($add) { Add-Content -Path $gi -Value $add -Encoding UTF8 }
 
+# Register the project so /devsys sync can upgrade it later
+$reg = Join-Path $env:USERPROFILE '.claude\devsys\projects.json'
+$list = @(); if (Test-Path $reg) { try { $list = @((Get-Content -Raw -Encoding UTF8 $reg | ConvertFrom-Json).projects) } catch {} }
+if ($list -notcontains $Target) {
+    $list += $Target
+    if (-not (Test-Path (Split-Path $reg))) { New-Item -ItemType Directory -Force (Split-Path $reg) | Out-Null }
+    [IO.File]::WriteAllText($reg, ([ordered]@{ updated = (Get-Date -Format 'yyyy-MM-dd'); projects = $list } | ConvertTo-Json -Depth 3), $utf8)
+}
+
 [pscustomobject]@{ target = $Target; owner = "$OwnerName ($OwnerNick)"; created = $created; skipped_existing = $skipped; git_initialized = $gitNew } | ConvertTo-Json -Depth 4

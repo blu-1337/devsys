@@ -1,6 +1,6 @@
 # Claude Development System ("devsys"): Blueprint v2
 
-> Status: **implemented** (v0.4.1, see CHANGELOG.md). Blueprint v2 written 2026-11-24 on Claude Opus 5.5, after your answers and a 70+ source review.
+> Status: **implemented** (v0.4.2, see CHANGELOG.md). Blueprint v2 written 2026-11-24 on Claude Opus 5.5, after your answers and a 70+ source review.
 > Evidence and source comparison: [RESEARCH.md](RESEARCH.md).
 
 ---

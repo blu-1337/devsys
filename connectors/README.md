@@ -12,7 +12,7 @@ devsys keeps connectors **few, per project and proven**. Background and evidence
 ## Registry
 | id | Kind | Offer when | Add (PowerShell, in the project folder) | Used by |
 |----|------|-----------|------------------------------------------|---------|
-| `gh` | CLI | the project has a GitHub remote, or the owner wants one | `winget install --id GitHub.cli -e`, then `gh auth login` (the owner does this once per machine) | `/devsys:ship` |
+| `gh` | CLI | the project has a GitHub remote, or the owner wants one | `winget install --id GitHub.cli -e`, then `gh auth login` (the owner does this once per machine); without admin rights: the portable zip from github.com/cli/cli releases, SHA-256 checked, unpacked to `%LOCALAPPDATA%\Programs\gh` and added to the user PATH | `/devsys:ship` |
 | `context7` | remote MCP | the code uses third-party libraries or frameworks | `claude mcp add --scope project --transport http context7 https://mcp.context7.com/mcp` | `researcher`, `implementer` (current library docs) |
 | `mslearn` | remote MCP | stack is dotnet / C#, Windows APIs, Azure, or the host-app profile targets a .NET host such as ATAS | `claude mcp add --scope project --transport http mslearn https://learn.microsoft.com/api/mcp` | `researcher` (official .NET docs and code samples) |
 | `playwright` | CLI / Python | the project has a web UI | Python: `uv tool install playwright`, then `playwright install chromium`. Node: Playwright CLI and its skill | Standard lane browser check |

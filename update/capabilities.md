@@ -10,7 +10,7 @@ Last full verification: **2026-11-24** (Claude Code 2.1.331, Opus 5.5). Last upd
 | OS | Windows 11 Pro | 2026-11-24 |
 | Shell for hooks | Windows PowerShell 5.1 (`powershell.exe -NoProfile -ExecutionPolicy Bypass -File`). PowerShell 7 not installed. | 2026-11-24 |
 | PS 5.1 gotchas | `Set-Content -Encoding UTF8` writes a BOM (use `[IO.File]::WriteAllText` with `UTF8Encoding($false)` for JSON); native-command stderr becomes a terminating error under `$ErrorActionPreference='Stop'` (wrap git calls); `Get-Content` defaults to ANSI (pass `-Encoding UTF8`) | 2026-11-24 |
-| GitHub CLI | `winget install --id GitHub.cli -e` started 2026-12-12; the machine-wide MSI waits on a UAC prompt (the owner must approve). `gh auth login` is interactive (browser or device code), so only the owner can sign in | 2026-12-12 | observed |
+| GitHub CLI | gh 2.106.1 installed per-user (no admin) at `%LOCALAPPDATA%\Programs\ghin`, on the user PATH. The winget MSI failed with 1603 because nobody approved the UAC prompt; the portable zip from the official release (SHA-256 verified) needs no elevation. `gh auth login` is interactive (browser or device code), so only the owner can sign in | 2026-12-12 | observed |
 | Claude CLI path | `%USERPROFILE%\.local\bin\claude.exe` (not on PATH) | 2026-11-24 |
 | Claude Code version | 2.1.331 (auto-updates, channel "latest") | 2026-11-24 |
 | Plan | Claude Pro (limits not published; measured via statusline) | 2026-11-24 |

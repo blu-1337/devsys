@@ -1,5 +1,5 @@
 {
-  "devsysVersion": "0.4.2",
+  "devsysVersion": "0.4.3",
   "stack": "{{STACK}}",
   "planPreview": "on",
   "highRisk": false,

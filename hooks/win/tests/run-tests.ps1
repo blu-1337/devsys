@@ -96,6 +96,13 @@ $cfgV | Set-Content (Join-Path $proj 'devsys.json') -Encoding ASCII
 $r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'startup'; session_id = 's1'; cwd = $proj }
 Assert 'upgrade nudge for an older project' ($r.Out -match 'set up with devsys 0.0.1' -and $r.Out -match 'devsys:upgrade') $r
 
+# ---- reminders -----------------------------------------------------------------
+'{ "reminders": [ { "id": "a", "text": "sign in to gh", "doneIf": "[Console]::Error.WriteLine(''not logged in''); exit 1" }, { "id": "b", "text": "already done thing", "doneIf": "exit 0" } ] }' | Set-Content (Join-Path $state 'reminders.json') -Encoding ASCII
+$r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'startup'; session_id = 's1'; cwd = $proj }
+Assert 'pending reminder shown' ($r.Out -match 'devsys reminder: sign in to gh') $r
+Assert 'done reminder not shown' ($r.Out -notmatch 'already done thing') $r
+Assert 'done reminder removed from file' ((Get-Content -Raw (Join-Path $state 'reminders.json')) -notmatch 'already done') $null
+
 # ---- statusline -> usage.json -> budget ------------------------------------
 $r = Invoke-Hook 'statusline.ps1' @{ model = @{ display_name = 'Opus 5.5' }; context_window = @{ used_percentage = 23.4 };
     rate_limits = @{ five_hour = @{ used_percentage = 30 }; seven_day = @{ used_percentage = 10 } }; workspace = @{ current_dir = $proj } }

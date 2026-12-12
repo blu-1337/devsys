@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 (2026-12-12)
+- One-off reminders: `~/.claude/devsys/reminders.json` entries show at session start until their `doneIf` PowerShell command succeeds, then remove themselves. First use: the gh sign-in reminder.
+- Fix: a native command's stderr no longer aborts the reminder check under PS 5.1's strict error mode. 56 hook tests.
+
 ## 0.4.2 (2026-12-12)
 - **Project sync.** `scripts/upgrade-project.ps1` brings any devsys project up to the current templates, safely:
   - It adds missing files, replaces only the devsys-managed CLAUDE.md sections, adds missing `devsys.json` keys, and appends `.gitignore` entries.

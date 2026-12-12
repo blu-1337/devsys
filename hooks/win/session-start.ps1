@@ -78,6 +78,31 @@ if ($cfg -and $cfg.ownership -and (-not $in -or $in.source -eq 'startup')) {
     }
 }
 
+# One-off reminders for the owner (~/.claude/devsys/reminders.json): shown on startup until their doneIf
+# PowerShell command succeeds (exit 0), then removed automatically.
+$remPath = Join-Path (Get-DevsysStateDir) 'reminders.json'
+if ((Test-Path $remPath) -and (-not $in -or $in.source -eq 'startup')) {
+    try {
+        $rem = @((Get-Content -Raw -Encoding UTF8 $remPath | ConvertFrom-Json).reminders)
+        $keep = @()
+        foreach ($r in $rem) {
+            $done = $false
+            if ($r.doneIf) {
+                $eap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'   # PS 5.1: native stderr would throw
+                try { $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ([string]$r.doneIf + '; exit $LASTEXITCODE') 2>&1; $done = ($LASTEXITCODE -eq 0) }
+                catch { $done = $false } finally { $ErrorActionPreference = $eap }
+            }
+            if ($done) { continue }
+            $keep += $r
+            $userMsg += ('devsys reminder: ' + $r.text)
+            $lines += ('devsys reminder for the user (mention it once, briefly): ' + $r.text)
+        }
+        if ($keep.Count -ne $rem.Count) {
+            [IO.File]::WriteAllText($remPath, (@{ reminders = $keep } | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
+        }
+    } catch {}
+}
+
 $out = @{ hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = ($lines -join "`n") } }
 if ($userMsg.Count -gt 0) { $out.systemMessage = ($userMsg -join ' ') }
 Write-HookJson $out

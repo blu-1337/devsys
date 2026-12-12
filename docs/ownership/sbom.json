@@ -1,0 +1,20 @@
+{
+    "bomFormat":  "CycloneDX",
+    "specVersion":  "1.5",
+    "version":  1,
+    "metadata":  {
+                     "timestamp":  "2026-12-12T11:40:22Z",
+                     "tools":  [
+                                   {
+                                       "name":  "devsys license-scan"
+                                   }
+                               ],
+                     "component":  {
+                                       "name":  "19-software-development-system",
+                                       "type":  "application"
+                                   }
+                 },
+    "components":  [
+
+                   ]
+}

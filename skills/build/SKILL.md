@@ -11,6 +11,9 @@ The user describes and tests; you do everything in between. Keep the main thread
 - If `docs/plan.md` has unchecked tasks for *this* request, resume at the first `- [ ]` (skip to the lane's build loop).
 - Budget line from session context (NORMAL / SAVER / CONSERVE / unknown). CONSERVE: Sonnet only, no subagents except `devsys:scout`; finish or checkpoint, then tell the user to continue later. SAVER: no parallel agents, helpers at low effort, `devsys:architect` (Opus) only for Deep. NORMAL or unknown: `devsys:architect` plans every Standard/Deep build (a short Opus burst is worth it); unknown also means no parallel agents.
 
+## 0b. Ownership (always)
+The owner's decisions are their authorship evidence: log each one in `docs/ownership/human-log.md` (format in that file) the moment it happens - clarify answers, plan "go"/changes, guardian choices, feedback, acceptance. Commits follow the trailer rule in CLAUDE.md. `ownership.mode: "strict"` in devsys.json (default "standard"): see the lane file.
+
 ## 1. Guardian check (before any planning)
 Compare the request with `docs/spec.md`, accepted ADRs (`docs/decisions/`, status `accepted`), module contracts in `docs/plan.md`, and `CLAUDE.md` rules. Skip ADRs with status `accepted-risk` on the same topic (the user already chose).
 Warn only for real impact: contradicts spec/ADR/contract; couples modules; skips or weakens verification; hack where structure is needed (or overkill); second tool doing the same job; security, data-loss or (high-risk) money risk; scope that destabilizes what works. Style and taste never qualify.
@@ -21,7 +24,7 @@ Risk:   <what breaks or gets worse, and when>
 Better: <the best-practice way to get the same result>
 → 1) Do it the better way (recommended)  2) Do it my way anyway  3) Let's discuss
 ```
-Only on an explicit 2) from the user: build it properly their way and record an ADR with status `accepted-risk` (via `devsys:librarian`). Low-impact concerns: one line in the handover instead of a stop.
+Log the user's answer (kind `risk` or `choice`). Only on an explicit 2) from the user: build it properly their way and record an ADR with status `accepted-risk` (via `devsys:librarian`). Low-impact concerns: one line in the handover instead of a stop.
 
 ## 2. Pick the lane (say it in one line: "Lane: Standard - because ...")
 - **Quick**: a change to existing behaviour or a small standalone script; touches <= 2 source files; no new user-facing surface (UI, server, command group, file format, external API) -> invoke the `devsys:quick` skill and stop here.

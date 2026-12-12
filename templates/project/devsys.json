@@ -1,5 +1,5 @@
 {
-  "devsysVersion": "0.3.3",
+  "devsysVersion": "0.4.0",
   "stack": "{{STACK}}",
   "planPreview": "on",
   "highRisk": false,
@@ -11,5 +11,21 @@
   "budget": {
     "saverAt": 50,
     "conserveAt": 80
-  }
+  },
+  "ownership": {
+    "mode": "standard",
+    "allowedLicenses": [
+      "MIT",
+      "ISC",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "0BSD",
+      "Unlicense",
+      "Python-2.0",
+      "PSF-2.0"
+    ],
+    "auditEveryDays": 90
+  },
+  "connectors": []
 }

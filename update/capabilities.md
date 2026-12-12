@@ -47,6 +47,8 @@ Last full verification: **2026-11-24** (Claude Code 2.1.331, Opus 5.5). Last upd
 | `claude plugin eval` on Windows | Runner refuses Bash/PowerShell grants (no sandbox backend): behaviour-only cases there; build-to-green via `evals/run.ps1` (`claude -p`). `scaffold_script` = path inside the case dir (bash). Plugin hooks do run. Grader types used: regex, llm, file_exists, tool_used | 2026-11-24 | observed |
 | Plugin always-on cost | v0.3.2: ~692 tokens/session in a clean config (GitHub install), ~936 in the user's own config (other local settings counted) for 8 skills + 6 agents; measure with `claude plugin details devsys`, or `claude --plugin-dir <repo> plugin details devsys` when not installed | 2026-11-24 | observed |
 | Self-edit protection | Files of a plugin loaded in the session (e.g. via `--plugin-dir`) are "sensitive": edits need user approval even in acceptEdits. `/devsys:update` writing proposals therefore asks once | 2026-11-24 | observed |
+| Project-scope MCP | `claude mcp add --scope project` writes `.mcp.json` in the project root (not under protected `.claude/`); Claude Code asks once to approve a project's servers | 2026-12-12 | docs + connector research |
+| git `--trailer` | git 2.55 supports `git commit --trailer "Key: value"`; devsys ownership trailers use it | 2026-12-12 | observed |
 | Plugin agents | `agents/*.md` in the plugin are namespaced `devsys:<name>`; an `Explore` override must be a project agent (`.claude/agents/Explore.md`, copied by init) | 2026-11-24 | observed |
 | Permission deny vs hook | project `permissions.deny` fires before the PreToolUse hook (both layers useful) | 2026-11-24 | observed |
 | `ask` in headless mode | a PreToolUse `ask` acts as a block in `-p` (no one to ask) | 2026-11-24 | observed |

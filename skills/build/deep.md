@@ -3,6 +3,7 @@
 Read `standard.md` (same folder) and follow it, with these changes:
 
 ## D1. Research before the spec (after S1)
+- If `devsys.json` lists docs connectors (context7, mslearn), the researcher uses them first. Host-app on .NET (e.g. ATAS) without `mslearn`: suggest adding it (one line, see `${CLAUDE_PLUGIN_ROOT}/connectors/README.md`).
 - Up to 3 read-only helpers in parallel, only when they search different things: `devsys:scout` (Haiku) for repo facts; `devsys:researcher` (Sonnet) per unfamiliar SDK/API, which writes `docs/kb/<topic>.md`. In SAVER/unknown budget: one at a time.
 - Read only their briefs and the KB files the plan needs.
 

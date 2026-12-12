@@ -33,6 +33,13 @@ $r = Pre 'Read' @{ file_path = "$proj\.env.example" };               Assert 'gua
 $r = Pre 'Write' @{ file_path = "$proj\certs\server.pem" };          Assert 'guard denies Write .pem' ($r.Out -match '"deny"') $r
 $r = Pre 'Bash' @{ command = 'cat .env' };                           Assert 'guard denies bash cat .env' ($r.Out -match '"deny"') $r
 $r = Pre 'PowerShell' @{ command = 'Get-Content .\secrets\api.txt' }; Assert 'guard denies secrets dir' ($r.Out -match '"deny"') $r
+$r = Pre 'PowerShell' @{ command = 'Get-Content -Raw .env' };         Assert 'guard denies Get-Content .env' ($r.Out -match '"deny"') $r
+$r = Pre 'Bash' @{ command = 'echo KEY=1 > .env' };                   Assert 'guard denies redirect into .env' ($r.Out -match '"deny"') $r
+$r = Pre 'Bash' @{ command = 'python -c "print(open(''.env'').read())"' }; Assert 'guard denies python reading .env' ($r.Out -match '"deny"') $r
+$r = Pre 'PowerShell' @{ command = "Set-Content -Path .env -Value 'K=1'" }; Assert 'guard denies Set-Content .env' ($r.Out -match '"deny"') $r
+$r = Pre 'PowerShell' @{ command = "Copy-Item C:\x\.env.local ." };  Assert 'guard denies copying .env.local' ($r.Out -match '"deny"') $r
+$r = Pre 'PowerShell' @{ command = "Add-Content .gitignore '.env'" }; Assert 'guard allows adding .env to .gitignore' ($r.Out.Trim() -eq '') $r
+$r = Pre 'Bash' @{ command = 'git commit -m "ignore .env files"' };   Assert 'guard allows mentioning .env in a message' ($r.Out.Trim() -eq '') $r
 $r = Pre 'Read' @{ file_path = "$proj\src\environment.ts" };          Assert 'guard allows environment.ts' ($r.Out.Trim() -eq '') $r
 $r = Pre 'Read' @{ file_path = "$proj\src\keyboard.ts" };             Assert 'guard allows keyboard.ts' ($r.Out.Trim() -eq '') $r
 $r = Pre 'Bash' @{ command = 'rm -rf /' };                            Assert 'guard asks rm -rf /' ($r.Out -match '"ask"') $r
@@ -71,6 +78,18 @@ $r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source
 Assert 'session-start update reminder after 30 days' ($r.Out -match 'systemMessage' -and $r.Out -match '40 days') $r
 $r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'compact'; session_id = 's1'; cwd = $proj }
 Assert 'no update reminder on compact' ($r.Out -notmatch 'systemMessage') $r
+Assert 'no ownership reminder without ownership config' ($r.Out -notmatch 'ownership audit') $r
+
+# ---- ownership audit reminder ------------------------------------------------
+$cfgOwn = (Get-Content -Raw (Join-Path $proj 'devsys.json')).TrimEnd().TrimEnd('}') + ', "ownership": { "mode": "standard", "auditEveryDays": 90 } }'
+$cfgOwn | Set-Content (Join-Path $proj 'devsys.json') -Encoding ASCII
+New-Item -ItemType Directory -Force (Join-Path $proj 'docs\ownership') | Out-Null
+(Get-Date).AddDays(-10).ToString('yyyy-MM-dd') | Set-Content (Join-Path $proj 'docs\ownership\last-audit.txt') -Encoding ASCII
+$r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'startup'; session_id = 's1'; cwd = $proj }
+Assert 'no ownership reminder when audited 10 days ago' ($r.Out -notmatch 'ownership audit') $r
+(Get-Date).AddDays(-95).ToString('yyyy-MM-dd') | Set-Content (Join-Path $proj 'docs\ownership\last-audit.txt') -Encoding ASCII
+$r = Invoke-Hook 'session-start.ps1' @{ hook_event_name = 'SessionStart'; source = 'startup'; session_id = 's1'; cwd = $proj }
+Assert 'ownership reminder after 90 days' ($r.Out -match 'ownership audit last done 95 days') $r
 
 # ---- statusline -> usage.json -> budget ------------------------------------
 $r = Invoke-Hook 'statusline.ps1' @{ model = @{ display_name = 'Opus 5.5' }; context_window = @{ used_percentage = 23.4 };

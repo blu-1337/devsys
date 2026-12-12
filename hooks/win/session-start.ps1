@@ -45,6 +45,26 @@ if (-not $in -or $in.source -eq 'startup') {
     }
 }
 
+# Ownership audit reminder (suggest-only, per project), only on fresh startup
+if ($cfg -and $cfg.ownership -and (-not $in -or $in.source -eq 'startup')) {
+    $every = 90
+    if ($cfg.ownership.auditEveryDays) { $every = [int]$cfg.ownership.auditEveryDays }
+    $la = Join-Path $proj 'docs\ownership\last-audit.txt'
+    $base = $null
+    try {
+        if (Test-Path $la) { $base = [datetime]::ParseExact((Get-Content -Raw $la).Trim(), 'yyyy-MM-dd', $null) }
+        elseif (Test-Path (Join-Path $proj 'docs\ownership\README.md')) { $base = (Get-Item (Join-Path $proj 'docs\ownership\README.md')).LastWriteTime.Date }
+    } catch {}
+    if ($base) {
+        $od = [int][math]::Floor(((Get-Date).Date - $base).TotalDays)
+        if ($od -ge $every) {
+            $msg = "devsys: ownership audit last done $od days ago. Run /devsys:ownership? (refreshes disclosure, license scan, IP summary)"
+            $userMsg += $msg
+            $lines += "$msg Mention this to the user once; do not run it unless they say yes."
+        }
+    }
+}
+
 $out = @{ hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = ($lines -join "`n") } }
 if ($userMsg.Count -gt 0) { $out.systemMessage = ($userMsg -join ' ') }
 Write-HookJson $out

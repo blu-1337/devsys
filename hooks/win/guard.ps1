@@ -27,7 +27,18 @@ $secretPatterns = @(
     @{ p = '[\\/]secrets[\\/]'; d = 'secrets folder' },
     @{ p = '(^|[\\/\s"''])credentials\.json($|[\s"''])'; d = 'credentials file' }
 )
+$isCmd = ($tool -eq 'Bash' -or $tool -eq 'PowerShell')
+# In shell commands, a .env name alone is not access (e.g. adding ".env" to .gitignore). Block only when
+# a reader/writer/copier acts on it in the same command segment, or output is redirected into it.
+$envName = '\.env(?!\.(example|sample|template))(\.[\w-]+)?($|[\s"''|;&>)])'
+$envAccess = '(?i)(\b(cat|type|gc|get-content|more|less|head|tail|bat|nl|strings|sed|awk|grep|rg|select-string|source|copy|cp|copy-item|xcopy|robocopy|move|mv|move-item|notepad|code|import-csv|iex|invoke-expression|python|py|node|pwsh|powershell)\b[^|;&\r\n]*([\\/\s"''=]|^)|\b(set-content|add-content|out-file|tee|tee-object)\s+(-\w+\s+)*["'']?([^\s"'']*[\\/])?|>\s*["'']?([^\s"'']*[\\/])?)' + $envName
 foreach ($x in $secretPatterns) {
+    if ($isCmd -and $x.d -eq '.env file') {
+        if ($target -match $envAccess) {
+            Out-Decision 'deny' ("devsys guard: blocked access to a " + $x.d + ". Claude never reads or writes secrets; ask the user to handle it, or use an example/placeholder file.")
+        }
+        continue
+    }
     if ($target -match $x.p) {
         Out-Decision 'deny' ("devsys guard: blocked access to a " + $x.d + ". Claude never reads or writes secrets; ask the user to handle it, or use an example/placeholder file.")
     }

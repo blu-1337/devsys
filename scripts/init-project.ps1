@@ -11,7 +11,9 @@ param(
     [string]$Check = '{{CHECK_CMD}}',
     [string]$Run = '{{RUN_CMD}}',
     [string]$Format = '{{FORMAT_CMD}}',
-    [switch]$HighRisk
+    [switch]$HighRisk,
+    [string]$OwnerName = '',
+    [string]$OwnerNick = ''
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -19,6 +21,16 @@ $src = Join-Path $root 'templates\project'
 $version = (Get-Content -Raw -Encoding UTF8 (Join-Path $root '.claude-plugin\plugin.json') | ConvertFrom-Json).version
 if (-not (Test-Path $Target)) { New-Item -ItemType Directory -Force $Target | Out-Null }
 $Target = (Resolve-Path $Target).Path
+
+# Owner (authorship): parameters, else the devsys owner profile, else git config
+$profileOwner = $null
+$cfgPath = Join-Path $env:USERPROFILE '.claude\devsys\config.json'
+if (Test-Path $cfgPath) { try { $profileOwner = (Get-Content -Raw -Encoding UTF8 $cfgPath | ConvertFrom-Json).owner } catch {} }
+if (-not $OwnerName -and $profileOwner) { $OwnerName = ([string]$profileOwner.firstName + ' ' + [string]$profileOwner.lastName).Trim() }
+if (-not $OwnerNick -and $profileOwner) { $OwnerNick = [string]$profileOwner.nickname }
+if (-not $OwnerName) { $OwnerName = (& git config --global user.name 2>$null) }
+if (-not $OwnerName) { $OwnerName = '{{OWNER_NAME}}' }
+if (-not $OwnerNick) { $OwnerNick = $OwnerName }
 
 # JSON-escape values that go into devsys.json
 function ConvertTo-JsonText([string]$s) { return ($s | ConvertTo-Json).Trim('"') }
@@ -34,6 +46,10 @@ $map = [ordered]@{
     '{{FORMAT_CMD}}'       = $Format
     '{{DATE}}'             = (Get-Date -Format 'yyyy-MM-dd')
     '{{LANE}}'             = 'TBD'
+    '{{OWNER_NAME}}'       = $OwnerName
+    '{{OWNER_NICK}}'       = $OwnerNick
+    '{{YEAR}}'             = (Get-Date -Format 'yyyy')
+    '{{DEVSYS_VERSION}}'   = $version
 }
 
 $created = @(); $skipped = @()
@@ -66,13 +82,19 @@ $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'   # PS 5.
 try {
     $null = & git rev-parse --is-inside-work-tree 2>&1
     if ($LASTEXITCODE -ne 0) { $null = & git init -q -b main 2>&1; $gitNew = $true }
+    # Commit identity: if git has none, use the owner profile (repo-local)
+    $mail = & git config user.email 2>$null
+    if (-not $mail -and $profileOwner -and $profileOwner.email) {
+        $null = & git config user.name $OwnerName 2>&1
+        $null = & git config user.email ([string]$profileOwner.email) 2>&1
+    }
 } finally { $ErrorActionPreference = $prevEap; Pop-Location }
 
 # .gitignore entries for local state
 $gi = Join-Path $Target '.gitignore'
-$want = @('.claude/settings.local.json', '.env', '.env.*', '!.env.example')
+$want = @('.claude/settings.local.json', '.env', '.env.*', '!.env.example', '.obsidian/')
 $have = if (Test-Path $gi) { Get-Content $gi } else { @() }
 $add = $want | Where-Object { $have -notcontains $_ }
 if ($add) { Add-Content -Path $gi -Value $add -Encoding UTF8 }
 
-[pscustomobject]@{ target = $Target; created = $created; skipped_existing = $skipped; git_initialized = $gitNew } | ConvertTo-Json -Depth 4
+[pscustomobject]@{ target = $Target; owner = "$OwnerName ($OwnerNick)"; created = $created; skipped_existing = $skipped; git_initialized = $gitNew } | ConvertTo-Json -Depth 4

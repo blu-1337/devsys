@@ -8,6 +8,7 @@ argument-hint: "<what happened / what you want changed>"
 
 Feedback: $ARGUMENTS
 
+0. **Log** the feedback in `docs/ownership/human-log.md` (kind `feedback`, or `acceptance` if they confirm something works), in the owner's words, shortened.
 1. **Understand:** restate each point in one line as observed vs expected. If a point is ambiguous in a way that changes the fix, ask once (all questions together, with defaults). Read `docs/HANDOFF.md`, `docs/spec.md` and the relevant plan section only.
 2. **Classify each point:**
    - bug (spec says X, app does Y) -> reproduce it with a failing test first (or a scripted repro if UI-only).

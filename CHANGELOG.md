@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0 (2026-12-12)
+- **Ownership** (from the AI-code-ownership checklist; a practical evidence trail, not legal advice):
+  - The owner profile in `~/.claude/devsys/config.json` (blu / Cristian Gilca) stamps every new project: proprietary `LICENSE`, `AI_DISCLOSURE.md`, `docs/ownership/` (human decision log, diligence checklist).
+  - Every commit carries `AI-Assisted:` and `Human-Direction:` trailers. Owner decisions (answers, choices, approvals, feedback, edits) are logged as they happen.
+  - `ownership.mode: "strict"`: the owner picks key design options, and the handover suggests places for their own edits.
+  - `scripts/license-scan.ps1`: dependency license check against an allowed list, plus a CycloneDX 1.5 SBOM. Python is verified; Node and .NET run when their tools are installed. It runs at handover when dependencies change.
+  - `/devsys:ownership` (`audit`, `edit`, `setup`): git and decision trail stats, license scan, foreign-header check, and a one-page `ip-summary.md`. A per-project reminder comes every 90 days.
+  - The reviewer flags code that looks copied from another project.
+  - devsys itself now has its LICENSE, AI disclosure, decision log (reconstructed entries are marked) and IP summary.
+- **Connectors** (CLI-first, per project, eval-gated): `connectors/README.md` registry (gh, Context7, Microsoft Learn, Playwright, Serena, Sentry, Graphite later).
+  - `/devsys:init` offers the connectors that match the project.
+  - The researcher uses docs connectors first.
+  - The Standard lane gets a browser check for web UIs.
+  - `/devsys:ship` uses gh for push, PR and CI.
+  - Knowledge notes use `[[wikilinks]]` for Obsidian.
+  - Cross-project `lessons/` folder.
+- Guard: in shell commands, `.env` is blocked only when it's actually read, written, copied or redirected into. Merely mentioning it (e.g. adding it to `.gitignore`) no longer blocks. Found when the guard blocked devsys's own edit.
+- Git identity: global git config is set to Cristian Gilca. `init` uses the owner profile instead of asking.
+- Live-verified: a tip-calculator build committed as Cristian Gilca with both trailers and a decision-log entry; `/devsys:ownership audit` produced an honest IP summary; the license scan flagged MPL/LGPL for review and passed permissive licenses. Eval suite: 0.92 with devsys vs 0.42 without (runs=1). 51 hook tests.
+
 ## 0.3.3 (2026-11-24)
 - Phase 6 done: pushed to https://github.com/blu-1337/devsys (private). A fresh install from GitHub in a clean config works (v0.3.2, hooks included).
 - Always-on cost clarified: ~692 tokens in a clean config, ~936 in the user's own config.

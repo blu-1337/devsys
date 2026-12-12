@@ -14,3 +14,4 @@ The owner's creative and directing decisions, newest last, one line each: `YYYY-
 2026-12-12 | requirement | Asked for connector research to make devsys more efficient (Graphite and Obsidian as starting ideas)
 2026-12-12 | choice | Adopted the connector plan (CLI-first, per-project, eval-gated; gh, Context7, Microsoft Learn first) and asked for it to be built as v0.4
 2026-12-12 | requirement | Projects must be provably the owner's: always use nickname blu and git author Cristian Gilca; adopt the AI-code ownership checklist (disclosure, trailers, human-edit trail, license scan, IP folder)
+2026-12-12 | choice | Keep the devsys GitHub repo public (checked and confirmed after it was found to be public)

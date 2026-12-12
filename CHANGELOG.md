@@ -9,6 +9,8 @@
 - `scripts/sync-projects.ps1` upgrades every registered project, plus devsys projects next to the source repo. `init` registers new projects in `~/.claude/devsys/projects.json`. `/devsys:update` runs the sync after a release.
 - `/devsys:upgrade [all] [dry-run]`. The session-start hook suggests it when a project's `devsysVersion` is older than the plugin.
 - License scan now covers vendored code (git submodules, `third_party/`, `vendor/` and so on) by reading their license files: MIT, ISC, BSD, Apache, MPL, LGPL, GPL, AGPL, Zlib and BSL detected. `Zlib` and `BSL-1.0` were added to the default allowed list.
+- The upgrade also corrects a repo-local git name or email that differs from the owner profile. Old inits had set `blu` per repo, which overrode the global Cristian Gilca identity.
+- Synced all 6 devsys projects in H:\projects (22, 23, 24, 25, 26, 29) from 0.3.3 to 0.4.2, one local commit each (not pushed); their git identity is fixed.
 - Verified on clones of real projects: own sections untouched, garbled ⚠/→ symbols in CLAUDE.md repaired, second run a no-op. 53 hook tests.
 
 ## 0.4.1 (2026-12-12)

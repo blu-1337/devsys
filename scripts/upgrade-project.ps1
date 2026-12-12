@@ -155,7 +155,21 @@ $have = if (Test-Path $gi) { @(Get-Content -Encoding UTF8 $gi) } else { @() }
 $add = @($want | Where-Object { $have -notcontains $_ })
 if ($add.Count) { Save-File '.gitignore' ((($have + $add) -join "`n") + "`n") "added: $($add -join ' ')" }
 
-# --- 5. commit ------------------------------------------------------------------------
+# --- 5. commit identity: a repo-local git name that differs from the owner profile is corrected ---------
+if ($isRepo -and $owner -and $ownerName) {
+    $localName = [string](Invoke-Git config --local user.name)
+    $localMail = [string](Invoke-Git config --local user.email)
+    if ($localName -and $localName -ne $ownerName) {
+        [void]$changes.Add("git config (repo-local) user.name '$localName' -> '$ownerName' (owner profile)")
+        if (-not $DryRun) { $null = Invoke-Git config --local user.name $ownerName }
+    }
+    if ($localMail -and $owner.email -and $localMail -ne [string]$owner.email) {
+        [void]$changes.Add("git config (repo-local) user.email -> owner profile email")
+        if (-not $DryRun) { $null = Invoke-Git config --local user.email ([string]$owner.email) }
+    }
+}
+
+# --- 6. commit ------------------------------------------------------------------------
 $commitId = ''
 if ($Commit -and -not $DryRun -and $isRepo -and $touched.Count) {
     $paths = @($touched | ForEach-Object { $_ -replace '\\', '/' })
